@@ -37,9 +37,29 @@ public class TaskController {
         task.setStatus("Pending");
         return taskRepository.save(task);
     }
+    
+    
+    //update task details
+    
+    @PutMapping("details/{id}")
+    public Task updateTaskdetails(@RequestHeader("Authorization") String token,
+                           @PathVariable Long id,
+                           @RequestBody Map<String, String> body) {
+        String email = JwtUtils.validateToken(token.replace("Bearer ", ""));
+        Task task = taskRepository.findById(id).orElseThrow();
+        if (!task.getUserEmail().equals(email)) throw new RuntimeException("Unauthorized");
 
+        if (body.containsKey("title")) task.setTitle(body.get("title"));
+        if (body.containsKey("description")) task.setDescription(body.get("description"));
+        if (body.containsKey("status")) task.setStatus(body.get("status"));
+
+        return taskRepository.save(task);
+    }
+
+    
+    
     // Update task status
-    @PutMapping("/{id}")
+    @PutMapping("{id}")
     public Task updateTask(@RequestHeader("Authorization") String token,
                            @PathVariable Long id,
                            @RequestBody Map<String, String> body) {
@@ -51,7 +71,8 @@ public class TaskController {
         task.setStatus(newStatus);
         return taskRepository.save(task);
     }
-
+    
+    
     // Delete task
     @DeleteMapping("/{id}")
     public Map<String, String> deleteTask(@RequestHeader("Authorization") String token,
